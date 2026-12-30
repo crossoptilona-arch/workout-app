@@ -1,11 +1,11 @@
-
-Block1 app · HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Block 1 · Rebuild</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Strength and Cardio · Dec 21 to Jan 31</title>
 <style>
   :root {
     --bg: #0f1419;
@@ -173,555 +173,724 @@ Block1 app · HTML
   .timer-ctrl { display: flex; gap: 8px; }
   .tbtn { width: 46px; height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .tbtn.primary { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+
+  /* Block 2 additions */
+  .head-btns { display: flex; gap: 6px; }
+  .csv-btn.on { border-color: var(--teal); color: var(--teal); }
+  .daychip.t-day-strength { border-top: 3px solid var(--teal); }
+  .daychip.t-day-sprint { border-top: 3px solid var(--amber); }
+  .daychip.t-day-cardio { border-top: 3px solid var(--blue); }
+  .daychip.t-day-rest { border-top: 3px solid var(--faint); }
+  .dc-date { font-size: 10px; color: var(--faint); }
+  .group { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 10px 2px; margin-bottom: 12px; background: rgba(255,255,255,.015); }
+  .group-head { font-size: 12px; color: var(--teal); font-weight: 600; margin: 0 2px 8px; }
+  .group .ex { margin-bottom: 8px; }
+  .ex-how { font-size: 12.5px; color: var(--muted); margin: 7px 0 2px; }
+  .ex-last { font-size: 12px; color: var(--blue); margin-top: 4px; }
+  .wu .how { display: block; font-size: 12px; color: var(--faint); margin-top: 2px; }
+  .wu span:first-child { flex: 1; padding-right: 10px; }
+  .scale { display: flex; gap: 6px; margin-top: 9px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; }
+  .card .sub { font-size: 12.5px; color: var(--muted); }
+  .round-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .kv { display: flex; justify-content: space-between; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .kv:last-child { border-bottom: none; }
+  .kv b { color: var(--teal); font-variant-numeric: tabular-nums; }
+  .ci-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .ci-row:last-child { border-bottom: none; }
+  .ci-row input { width: 90px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 9px 6px; font-size: 15px; text-align: center; }
+  table.prog { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.prog th, table.prog td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+  table.prog th { color: var(--faint); font-weight: 600; font-size: 11px; }
+  table.prog td:first-child, table.prog th:first-child { text-align: left; }
+  .today-btn { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; font-size: 12px; padding: 4px 9px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="head-row">
-      <span class="block-label">Block 1 · Rebuild</span>
-      <button class="csv-btn" id="csvBtn">Export CSV</button>
+      <span class="block-label">Strength and Cardio · Dec 21 to Jan 31</span>
+      <div class="head-btns">
+        <button class="csv-btn" id="progBtn">Progress</button>
+        <button class="csv-btn" id="csvBtn">Export CSV</button>
+      </div>
     </div>
-    <h1>Strength <em>rebuild.</em></h1>
+    <h1>Stronger <em>and fitter.</em></h1>
     <div class="head-row" style="align-items:center;margin-bottom:6px;">
       <span class="week-label" id="weekLabel"></span>
+      <button class="today-btn" id="todayBtn">Today</button>
     </div>
     <div class="week-strip" id="weekStrip"></div>
     <div class="week-nav" id="weekNav"></div>
   </header>
   <main id="main"></main>
 </div>
- 
+
 <div class="timer-bar">
   <div class="timer-inner">
     <div class="timer-digits" id="timerDigits">0:00</div>
-    <div class="timer-info" id="timerInfo"><b>Rest timer</b>Auto-starts when you check a set. Length is set by the exercise.</div>
+    <div class="timer-info" id="timerInfo"><b>Rest timer</b>Starts by itself when you check off a set. The length comes from the exercise.</div>
     <div class="timer-ctrl">
-      <button class="tbtn primary" id="tToggle">▶</button>
-      <button class="tbtn" id="tReset">↺</button>
+      <button class="tbtn primary" id="tToggle" aria-label="Start or pause">▶</button>
+      <button class="tbtn" id="tReset" aria-label="Reset">↺</button>
     </div>
   </div>
 </div>
- 
 <script>
 "use strict";
- 
+
 // ============ CONFIG ============
-const BLOCK_START = new Date(2026, 6, 2); // Jul 2 2026, week 1 anchor
-const REST = { compound: 120, explosive: 90, accessory: 60, grip: 60, core: 45, hang: 60 };
- 
-const WEEK_META = [
-  { rpe: "6-7", reps: "8-10", sets: 3, note: "Groove the patterns. Leave 3+ reps in the tank. Log everything.", deload: false },
-  { rpe: "7-8", reps: "8",    sets: 3, note: "Add load only where Week 1 hit all reps at RPE \u22648.", deload: false },
-  { rpe: "8",   reps: "6-8",  sets: 3, note: "Last set near-failure with clean form. This is the hard week.", deload: false },
-  { rpe: "5-6", reps: "8-10", sets: 2, note: "Deload. Drop load 15-20%, 2 sets not 3. Non-negotiable recovery.", deload: true }
-];
- 
-// helper to build a strength exercise
-function ex(code, name, cat, repsOverride, start, cue, prog, opts) {
-  opts = opts || {};
-  return { code, name, cat, rest: REST[cat], reps: repsOverride || null, start, cue, prog,
-           isNew: !!opts.isNew, type: opts.type || "lift", perSide: !!opts.perSide };
-}
- 
-// ============ WARM-UPS (timed, day-specific, non-impact, back-safe) ============
-const WU_MON = [
-  ["Easy flat walk or bike", "90s"],
-  ["Ankle dorsiflexion rocks, 8/side", "45s"],
-  ["Bodyweight deep squat, 6 reps, 2s pause", "45s"],
-  ["Band hip hinge, 10 reps", "45s"],
-  ["Band pull-apart x12 + pass-through x8", "60s"],
-  ["Dead bug, 4/side", "30s"],
-  ["Easy dead hang, 1 set", "20s"]
-];
-const WU_WED = [
-  ["Easy flat walk or bike", "90s"],
-  ["Ankle rocks 8/side + single-leg balance 20s/side", "60s"],
-  ["Single-leg hip hinge (airplane), 6/side", "45s"],
-  ["Bodyweight reverse lunge in place, 6/side", "45s"],
-  ["Band pull-apart x12 + wall slides x8", "45s"],
-  ["Scapular push-up, 8 reps", "30s"],
-  ["Dead bug, 4/side", "30s"]
-];
-const WU_FRI = [
-  ["Easy flat walk or bike", "90s"],
-  ["Ankle dorsiflexion rocks, 8/side", "45s"],
-  ["Bodyweight deep squat to stand, 6 reps", "45s"],
-  ["Band hip hinge, 10 reps", "45s"],
-  ["Band pull-apart x12 + pass-through x8", "60s"],
-  ["Scapular push-up x8 + scapular pulls on bar x5", "60s"],
-  ["Dead bug, 4/side", "30s"]
-];
-const WU_MIN = { mon: 6, wed: 6, fri: 6 };
- 
-// ============ STRENGTH SESSIONS ============
-const MON = {
-  key: "mon", type: "strength", label: "Strength A",
-  focus: "Squat · Row · Press", warmup: WU_MON, wuMin: WU_MIN.mon,
-  hang: { title: "Dead Hang — Test", scheme: "3 \u00d7 max hold (cap 15s W1)", sets: 3, rest: REST.hang },
-  ex: [
-    ex("gsq", "Goblet Squat", "compound", null, "30 lb", "Drive through heel and midfoot, never the ball of the foot. Brace before you descend, 1s pause at bottom.", "+5 lb next session if all sets hit reps at target RPE."),
-    ex("row", "Bent-Over Row", "compound", null, "20 lb/hand", "Set a neutral spine and lock it. Move at the hip, pull to the lower ribs. If the low back rounds, stop.", "+5 lb next session if all sets clean."),
-    ex("cp", "DB Chest Press", "compound", null, "25 lb each", "Shoulder blades pinned to the bench, elbows at 45\u00b0, full lockout without flaring.", "+2.5 lb each side if all sets at target RPE."),
-    ex("lr", "Lateral Raise", "accessory", "10-12", "8 lb each", "Lead with the elbows, thumbs slightly down, stop at shoulder height. No shrug, no swing.", "+2.5 lb when top reps feel controlled."),
-    ex("bc", "Bicep Curl", "accessory", "10", "15 lb each", "Elbows pinned to your sides, control the lower for 2s. No body english.", "+2.5 lb when all reps clean at RPE \u22648."),
-    ex("fp", "Band Face Pull", "accessory", "15", "Light-medium band", "Pull to the eyes, elbows high and wide, squeeze the rear delts 1s. Posture work, keep it strict.", "Shorten the band / step back when 15 feels easy.", { isNew: true }),
-    ex("sw", "DB Swing", "explosive", "10", "25 lb", "Snap the hips, ribs stay down, spine neutral. A hip action, not a low-back lift. Float, don't lift.", "+5 lb when the snap stays crisp for all reps."),
-    ex("cr", "Seated DB Calf Raise", "accessory", "12-15", "20 lb on knees", "Full stretch at the bottom, 1s squeeze at the top. Push through the whole ball evenly. Stop on any neuroma buzz.", "+5 lb when 15 reps feel strong and pain-free.", { isNew: true }),
-    ex("db", "Dead Bug", "core", "8-10", "Bodyweight or 5 lb", "Low back pinned flat the entire time. Opposite arm and leg, slow. If the back lifts, shorten the range.", "Add light DB when 10/side stays pinned.", { perSide: true })
-  ],
-  finisher: "7 min circuit: DB swing x10 / bench push-up x8 / mountain climber x20. Rounds for the clock, easy transitions."
-};
- 
-const WED = {
-  key: "wed", type: "strength", label: "Strength B",
-  focus: "Lunge · Hinge · Push", warmup: WU_WED, wuMin: WU_MIN.wed,
-  hang: { title: "Dead Hang — Volume", scheme: "4 \u00d7 12s submax", sets: 4, rest: REST.hang },
-  ex: [
-    ex("rl", "Reverse Lunge", "compound", "8", "20 lb", "Lower straight down, soft and silent back-foot touch, no push-off. Weight through the front heel.", "+5 lb when both sides hit all reps at target RPE.", { perSide: true }),
-    ex("slrdl", "Single-Leg RDL", "compound", "8-10", "15 lb each", "Neutral spine locked, hinge from the standing hip. Slow, balance-led. Back rounds means too far.", "+2.5 lb/side when balance is solid for all reps.", { perSide: true }),
-    ex("bc2", "Bicep Curl", "accessory", "10", "15 lb each", "Elbows pinned, 2s lower. Match or beat Monday's load.", "+2.5 lb when clean at RPE \u22648."),
-    ex("rf", "Reverse Fly", "accessory", "12-15", "8 lb each", "Slight hip hinge, flat back, lead with the pinkies, squeeze the rear delts. Light and strict.", "+2.5 lb when top reps stay controlled."),
-    ex("epu", "Explosive Push-Up (bench)", "explosive", "6-8", "Hands on bench", "Lower under control, drive up fast enough that the hands leave the bench. Elbows 45\u00b0, body in one line.", "Lower the bench height when reps stay explosive."),
-    ex("pp", "Pallof Press", "core", "10", "Medium band", "Press straight out, resist the twist. Ribs down, glutes on. This is anti-rotation, don't rush.", "Shorten the band when you can hold rock-steady.", { perSide: true }),
-    ex("fc", "Farmer Carry", "grip", "30-40s", "25-30 lb/hand", "Shoulders packed, tall spine, deliberate steps. Grip work, so no straps here.", "+5 lb/hand when 40s feels easy.")
-  ],
-  finisher: "Suitcase carry: 4 \u00d7 30s/side. Heavy-ish, anti-lateral-flexion, stay tall."
-};
- 
-const FRI = {
-  key: "fri", type: "strength", label: "Strength C",
-  focus: "Squat · Hinge · Dip", warmup: WU_FRI, wuMin: WU_MIN.fri,
-  hang: { title: "Dead Hang — Active Scapular Pull", scheme: "3 \u00d7 10s, shoulders active", sets: 3, rest: REST.hang },
-  ex: [
-    ex("gsq2", "Goblet Squat", "compound", null, "30 lb", "Heel and midfoot drive, brace, 1s pause. Same groove as Monday.", "+5 lb if Monday's sets were clean at target RPE."),
-    ex("row2", "Bent-Over Row", "compound", null, "20 lb/hand", "Neutral spine locked, hip-hinged, pull to lower ribs. No low-back movement.", "+5 lb if all sets clean."),
-    ex("rdl", "DB RDL", "compound", null, "25 lb each", "Neutral spine, push the hips back, DBs graze the thighs. The hamstrings stretch, the back stays still.", "+5 lb when all reps hit target RPE. Straps if grip limits above 30 lb/hand."),
-    ex("lr2", "Lateral Raise", "accessory", "10-12", "8 lb each", "Elbows lead, stop at shoulder height, no shrug.", "+2.5 lb when controlled."),
-    ex("bd", "Bench Dip", "accessory", "8-10", "Bodyweight", "Shoulders down and back, elbows track straight back. Only descend to where the shoulders stay comfortable.", "Add feet-elevated or a DB in the lap when 10 feels easy."),
-    ex("fp2", "Band Face Pull", "accessory", "15", "Light-medium band", "Pull to the eyes, elbows high, 1s rear-delt squeeze. Posture insurance.", "Shorten the band when 15 feels easy.", { isNew: true }),
-    ex("pu", "Push-Up (bench as needed)", "accessory", "max", "Bench or floor", "Body in one line, elbows 45\u00b0, full range. Elevate hands on the bench if floor reps exceed RPE 9.", "Move to a lower surface when you clear 3 \u00d7 10 clean."),
-    ex("cr2", "Seated DB Calf Raise", "accessory", "12-15", "20 lb on knees", "Full stretch, 1s top squeeze, even pressure across the ball of the foot. Stop on any neuroma buzz.", "+5 lb when 15 feel strong and pain-free.", { isNew: true })
-  ],
-  finisher: "Side plank: 3 \u00d7 20s/side. Stack the hips, brace, breathe."
-};
- 
-// ============ NON-STRENGTH DAYS ============
-const TUE = {
-  key: "tue", type: "sprint", label: "Sprint Intervals",
-  focus: "Peloton · seated", durationMin: 26,
-  warmup: [["Easy seated spin, building cadence", "5 min"]],
-  body: [
-    "Main set: 8 \u00d7 20s hard seated effort (RPE 9), 100s easy spin between.",
-    "Seated the whole time to keep load off the forefoot. Resistance high enough that 20s is genuinely hard.",
-    "Cool-down: 5 min easy spin."
-  ],
-  note: "Block 1 progression: 8 \u00d7 20s. Moves to 9 \u00d7 20s in Block 2, 10 \u00d7 25s in Block 3."
-};
-const THU = {
-  key: "thu", type: "cardio", label: "Zone 2 Cardio",
-  focus: "Walk or bike · flat", durationMin: 55,
-  warmup: [["Easy build to Zone 2", "5 min"]],
-  body: [
-    "45 min steady in Zone 2: heart rate 106-124 bpm.",
-    "Conversational pace, full sentences but you wouldn't want to sing. Flat only in Block 1 to keep the feet calm.",
-    "Cool-down: 5 min easy."
-  ],
-  note: "Zone 2 target 106-124 bpm (Tanaka, age 44). Walk on the treadmill flat, or ride the Peloton at low resistance."
-};
-const SAT = {
-  key: "sat", type: "cond", label: "Conditioning",
-  focus: "Non-impact circuit", durationMin: 35,
-  warmup: [["Easy bike or walk + band pull-aparts x15", "5 min"]],
-  body: [
-    "3-4 rounds, ~45s work / 20s transition, all non-impact:",
-    "Goblet squat x12 \u00b7 DB row x10/side \u00b7 farmer carry 40s \u00b7 seated bike hard 30s \u00b7 dead bug 8/side.",
-    "Keep the heart rate up, keep the feet quiet. Cool-down 5 min."
-  ],
-  note: "Impact intervals stay off in Block 1. They unlock in Block 2 only if every foot-pain rating this block stays 0-2."
-};
-const SUN = { key: "sun", type: "rest", label: "Rest" };
- 
-const DAYS = { mon: MON, tue: TUE, wed: WED, thu: THU, fri: FRI, sat: SAT, sun: SUN };
+const BLOCK_START = new Date(2026, 11, 21); // Mon Dec 21 2026
+const WEEKS = 6;
 const ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_ABBR = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+const DAY_FULL = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 const DOW_TO_KEY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
- 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const HR = { max: 177, recLo: 106, recHi: 124, hardLo: 150, hardHi: 168 };
+
+const WEEK_META = [
+  { rpe: "7-8", note: "Calibration week. Find your working weights. If a first set feels easier than RPE 7, add 5 lb on lower body or 2.5 to 5 lb on upper body for the next set.", deload: false },
+  { rpe: "8", note: "RPE 8 means 2 good reps left. Add weight where week 1 hit every rep at RPE 8 or easier.", deload: false },
+  { rpe: "8", note: "Keep adding weight where you hit every rep with good form. The goal is to add weight at least twice on each main lift by week 5.", deload: false },
+  { rpe: "8-9", note: "Harder week. Finish your last sets with 1 or 2 good reps left.", deload: false },
+  { rpe: "9", note: "Hardest week. Finish each set with about 1 good rep left, form first.", deload: false },
+  { rpe: "6-7", note: "Deload. Use 15% less weight than week 5 and do 2 sets of everything. Recovery is the point this week.", deload: true }
+];
+
+// ============ WARM-UPS (1 minute each) ============
+const WU = {
+  A: [
+    ["Ankle rocks", "Half-kneel facing a wall, slide the front knee toward the wall over your toes with the heel down. Switch legs at 30 seconds."],
+    ["90/90 hip switches", "Sit with both knees bent to 90 degrees and let both knees drop slowly from one side to the other."],
+    ["Squat hold", "Sit in the bottom of a bodyweight squat, holding a door frame if needed, chest tall."],
+    ["Open books", "Lie on your side with knees bent and sweep the top arm open to the other side, then back. 30 seconds a side."],
+    ["Scap push-ups", "In a plank with straight arms, let your chest sink between the shoulder blades, then push the floor away."],
+    ["Band pull-aparts", "Hold a band at shoulder height with straight arms and pull it apart to your chest."]
+  ],
+  B: [
+    ["Glute bridges", "On your back with knees bent, squeeze your glutes and lift your hips. Hold 2 seconds at the top."],
+    ["Leg swings", "Hold a wall and swing one leg front to back, then side to side. 30 seconds a side."],
+    ["Hands-and-knees rotations", "On hands and knees, put one hand behind your head and turn that elbow up to the ceiling and back. 30 seconds a side."],
+    ["Bird-dog", "On hands and knees, reach the opposite arm and leg long, hold 2 seconds with your back still, then switch."],
+    ["Hip hinge drill", "Hands on hips, knees soft, push your hips back until the hamstrings stretch, back flat, then stand tall."],
+    ["Band pull-downs", "With a band anchored overhead, keep arms straight and pull it down to your thighs, shoulders down."]
+  ],
+  C: [
+    ["Ankle rocks", "Half-kneel facing a wall, slide the front knee toward the wall over your toes with the heel down. Switch legs at 30 seconds."],
+    ["Kneeling hip flexor stretch", "Half-kneel, squeeze the glute of the down leg and shift forward gently. 30 seconds a side."],
+    ["Bodyweight split squats", "Stand in a split stance and lower the back knee toward the floor, slow and controlled. Switch legs halfway."],
+    ["Open books", "Lie on your side with knees bent and sweep the top arm open to the other side, then back. 30 seconds a side."],
+    ["Scap push-ups", "In a plank with straight arms, let your chest sink between the shoulder blades, then push the floor away."],
+    ["Glute bridges", "On your back with knees bent, squeeze your glutes and lift your hips. Hold 2 seconds at the top."]
+  ]
+};
+
+// ============ STRENGTH SESSIONS ============
+// e: { code, name, sets, reps, unit ('reps'|'sec'), perSide, startLb, load, rest, how, main, noWeight }
+// group: { mode: 'single'|'pair'|'round', rest, ex: [...] }
+function E(o) { return Object.assign({ unit: "reps", perSide: false, startLb: null, noWeight: false, main: false }, o); }
+
+const DAY_A = {
+  key: "mon", type: "strength", label: "Strength A", focus: "Squat and push", minutes: 45, warmup: WU.A,
+  groups: [
+    { mode: "single", rest: 90, ex: [E({ code: "epu", name: "Explosive push-up, hands on bench", sets: 4, reps: 4, noWeight: true, load: "Bodyweight", how: "Lower under control, then push up fast enough that your hands leave the bench. Body in one straight line." })] },
+    { mode: "pair", rest: 90, ex: [
+      E({ code: "gsq", name: "Goblet squat", sets: 4, reps: 5, startLb: 40, load: "40 lb", main: true, how: "Hold the dumbbell at your chest, brace, sit down between your heels, drive up through heel and midfoot. If the heaviest dumbbell feels easier than RPE 8 for 5 reps, switch to a front squat with two dumbbells." }),
+      E({ code: "dbb", name: "Dumbbell bench press", sets: 4, reps: 5, startLb: 30, load: "30 lb per hand", main: true, how: "Shoulder blades pinned to the bench, elbows about 45 degrees from your body, press to straight arms." })
+    ] },
+    { mode: "round", rest: 60, ex: [
+      E({ code: "sar", name: "Single-arm dumbbell row", sets: 4, reps: 8, perSide: true, startLb: 25, load: "25 lb", main: true, how: "One hand and knee on the bench, back flat, pull the dumbbell to your hip. Do all reps on one arm, then the other." }),
+      E({ code: "lr", name: "Lateral raise", sets: 3, reps: 12, startLb: 10, load: "10 lb", how: "Lead with the elbows and stop at shoulder height. No shrugging or swinging." })
+    ] },
+    { mode: "round", rest: 45, ex: [
+      E({ code: "lte", name: "Lying dumbbell triceps extension", sets: 3, reps: 10, startLb: 10, load: "10 lb", how: "On your back, upper arms pointing at the ceiling, bend only at the elbows to lower the weight beside your head." }),
+      E({ code: "dbug", name: "Dead bug", sets: 3, reps: 8, perSide: true, noWeight: true, load: "Bodyweight", how: "On your back, low back pressed flat the whole time. Lower the opposite arm and leg slowly, then switch." }),
+      E({ code: "chA", name: "Calf hold", sets: 3, reps: 30, unit: "sec", noWeight: true, load: "Bodyweight", how: "Rise up onto the balls of your feet once and hold. No up-and-down reps. Stop if your neuromas flare." })
+    ] },
+    { mode: "single", rest: 180, ex: [E({ code: "hangT", name: "Dead hang, max test", sets: 2, reps: "max", unit: "sec", noWeight: true, load: "Bodyweight", how: "Hang from the bar with straight arms and active shoulders for as long as you can. 2 tries, 3 minutes apart. Log seconds." })] }
+  ]
+};
+
+const DAY_B = {
+  key: "wed", type: "strength", label: "Strength B", focus: "Hinge and pull", minutes: 42, warmup: WU.B,
+  groups: [
+    { mode: "pair", rest: 90, ex: [
+      E({ code: "rdl", name: "Dumbbell Romanian deadlift", sets: 4, reps: 6, startLb: 30, load: "30 lb per hand (use straps above 30)", main: true, how: "Soft knees, back flat, push your hips back and slide the dumbbells down your thighs until the hamstrings stretch, then stand. The back stays still." }),
+      E({ code: "ecc", name: "Eccentric pull-up", sets: 3, reps: 3, noWeight: true, load: "Bodyweight", how: "Step or jump to the top with your chin over the bar, then lower yourself slowly over 5 seconds." })
+    ] },
+    { mode: "round", rest: 60, ex: [
+      E({ code: "ht", name: "Dumbbell hip thrust", sets: 3, reps: 10, startLb: 40, load: "40 lb", how: "Upper back on the bench, dumbbell on your hips, squeeze your glutes to lift. Ribs down, no arching at the top." }),
+      E({ code: "bfp", name: "Band face pull", sets: 3, reps: 15, noWeight: true, load: "Band", how: "Pull the band toward your eyes with elbows high and wide. Squeeze 1 second." })
+    ] },
+    { mode: "round", rest: 45, ex: [
+      E({ code: "curl", name: "Dumbbell curl", sets: 3, reps: 10, startLb: 15, load: "15 lb", how: "Elbows pinned to your sides, lower over 2 seconds." }),
+      E({ code: "pal", name: "Pallof press", sets: 3, reps: 10, perSide: true, noWeight: true, load: "Band", how: "Stand side-on to the band anchor, press straight out from your chest and hold without letting it twist you." })
+    ] },
+    { mode: "single", rest: 60, ex: [E({ code: "fc", name: "Farmer carry", sets: 3, reps: 45, unit: "sec", startLb: 30, load: "30 lb per hand", how: "Stand tall with shoulders down and walk with steady steps. No straps here, this is grip work." })] },
+    { mode: "single", rest: 60, ex: [E({ code: "hangP", name: "Dead hang practice", sets: 4, reps: "half", unit: "sec", noWeight: true, load: "Bodyweight", how: "4 holds at half of this Monday's best hang." })] }
+  ]
+};
+
+const DAY_C = {
+  key: "fri", type: "strength", label: "Strength C", focus: "Single-leg and power", minutes: 50, warmup: WU.C,
+  groups: [
+    { mode: "single", rest: 90, ex: [E({ code: "swing", name: "Dumbbell swing", sets: 4, reps: 8, startLb: 25, load: "25 lb", how: "Push your hips back, then snap them forward to float the dumbbell to chest height. It is a hip move, not a low-back lift." })] },
+    { mode: "single", rest: 90, ex: [E({ code: "bss", name: "Bulgarian split squat", sets: 4, reps: 6, perSide: true, startLb: 20, load: "20 lb per hand", main: true, how: "Back foot on the bench, lower straight down, drive through the front heel. Rest after both legs." })] },
+    { mode: "single", rest: 90, ex: [E({ code: "sp", name: "Seated dumbbell shoulder press", sets: 2, reps: 8, startLb: 15, load: "15 lb per hand, RPE 7", fixedRpe: "7", how: "Seated with your back supported, press overhead without arching. Your only overhead press of the week, so keep it at RPE 7." })] },
+    { mode: "round", rest: 60, ex: [
+      E({ code: "csr", name: "Chest-supported dumbbell row", sets: 3, reps: 10, startLb: 20, load: "20 lb per hand", how: "Chest on an incline bench, pull the dumbbells to your lower ribs and squeeze." }),
+      E({ code: "bpa", name: "Band pull-apart", sets: 3, reps: 15, noWeight: true, load: "Band", how: "Arms straight at shoulder height, pull the band apart to your chest." })
+    ] },
+    { mode: "round", rest: 60, ex: [
+      E({ code: "lrC", name: "Lateral raise", sets: 3, reps: 12, startLb: 10, load: "10 lb", how: "Lead with the elbows and stop at shoulder height." }),
+      E({ code: "hc", name: "Hammer curl", sets: 3, reps: 10, startLb: 15, load: "15 lb", how: "Palms facing each other, elbows pinned, lower over 2 seconds." }),
+      E({ code: "chC", name: "Calf hold", sets: 3, reps: 30, unit: "sec", noWeight: true, load: "Bodyweight", how: "Rise up onto the balls of your feet once and hold. No up-and-down reps. Stop if your neuromas flare." })
+    ] },
+    { mode: "round", rest: 45, ex: [
+      E({ code: "pd", name: "Band pushdown", sets: 3, reps: 15, noWeight: true, load: "Band", how: "Elbows pinned to your sides, push the band down to straight arms." }),
+      E({ code: "plank", name: "Plank", sets: 3, reps: 30, unit: "sec", noWeight: true, load: "Bodyweight", how: "Forearms down, body in one line, squeeze glutes, ribs down." }),
+      E({ code: "splank", name: "Side plank", sets: 3, reps: 30, unit: "sec", perSide: true, noWeight: true, load: "Bodyweight", how: "Stack your hips and hold a straight line. 30 seconds each side." })
+    ] },
+    { mode: "single", rest: 60, ex: [E({ code: "scap", name: "Active scapular pulls", sets: 3, reps: 8, noWeight: true, load: "Bodyweight", how: "Hang from the bar, pull your shoulder blades down without bending your arms, hold 2 seconds, relax." })] }
+  ]
+};
+
+// ============ CARDIO AND REST DAYS ============
+const SPRINTS = [ [8, 20], [9, 20], [10, 20], [10, 20], [10, 25], [6, 20] ];
+const INTERVAL_ROUNDS = [0, 3, 4, 4, 5, 0]; // weeks 1 and 6 are the test
+const DAYS = {
+  mon: DAY_A,
+  tue: { key: "tue", type: "rest", label: "Rest", focus: "Full rest" },
+  wed: DAY_B,
+  thu: { key: "thu", type: "sprint", label: "Sprints", focus: "Peloton, seated" },
+  fri: DAY_C,
+  sat: { key: "sat", type: "cardio", label: "4×4 intervals", focus: "Peloton" },
+  sun: { key: "sun", type: "cardio", label: "Recovery", focus: "Easy walk or ride" }
+};
+const MAIN_LIFTS = [["gsq", "Goblet squat"], ["dbb", "DB bench"], ["rdl", "DB RDL"], ["bss", "Split squat"], ["sar", "1-arm row"]];
+
 // ============ STATE ============
-const LS_KEY = "danielle_block1_v1";
+const LS_KEY = "danielle_block2_dec21_v1";
 let store = load();
 function load() {
-  try { const r = localStorage.getItem(LS_KEY); if (r) return JSON.parse(r); } catch (e) {}
-  return { logs: {}, foot: {}, hang: {} };
+  let s = null;
+  try { const r = localStorage.getItem(LS_KEY); if (r) s = JSON.parse(r); } catch (e) {}
+  s = s || {};
+  ["sets", "rounds", "test", "foot", "back", "checkin", "recovery"].forEach(function (k) { s[k] = s[k] || {}; });
+  return s;
 }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
- 
-// Week is your call, not the wall calendar. Defaults to Week 2 (your current week) and remembers what you last set.
-let curWeek = store.curWeek || 2;
-let curDay = DOW_TO_KEY[new Date().getDay()];
- 
-function logKey(w, d, code) { return w + ":" + d + ":" + code; }
- 
-// finisher active: W4 none; W1-2 Mon+Fri only; W3 all
-function finisherActive(week, dayKey) {
-  if (week === 4) return false;
-  if (week === 3) return true;
-  return dayKey === "mon" || dayKey === "fri";
+
+function dayIndex(k) { return ORDER.indexOf(k); }
+function dateFor(w, k) { const d = new Date(BLOCK_START); d.setDate(d.getDate() + (w - 1) * 7 + dayIndex(k)); return d; }
+function fmtDate(d) { return MONTHS[d.getMonth()] + " " + d.getDate(); }
+function isoDate(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function todayPos() {
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const days = Math.floor((now - BLOCK_START) / 86400000);
+  const week = Math.floor(days / 7) + 1;
+  return { week: Math.min(WEEKS, Math.max(1, week)), day: DOW_TO_KEY[now.getDay()], inBlock: days >= 0 && week <= WEEKS, before: days < 0 };
 }
- 
+let pos = todayPos();
+let curWeek = pos.week, curDay = pos.day, view = "day";
+
+function k3(w, d, code) { return w + ":" + d + ":" + code; }
+function k2(w, d) { return w + ":" + d; }
+function setsFor(e, w) { return WEEK_META[w - 1].deload ? 2 : e.sets; }
+function el(tag, cls, html) { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; }
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function num(v) { const n = parseFloat(v); return isNaN(n) ? null : n; }
+
 // ============ TIMER ============
-let timer = { total: 0, left: 0, id: null, running: false, exName: "" };
+let timer = { total: 0, left: 0, id: null, running: false };
 const tDigits = document.getElementById("timerDigits");
 const tInfo = document.getElementById("timerInfo");
 const tToggle = document.getElementById("tToggle");
- 
 function fmt(s) { const m = Math.floor(s / 60); const r = s % 60; return m + ":" + String(r).padStart(2, "0"); }
 function renderTimer() {
   tDigits.textContent = fmt(timer.left);
   tDigits.className = "timer-digits" + (timer.running ? " run" : "") + (timer.left === 0 && timer.total > 0 ? " zero" : "");
   tToggle.textContent = timer.running ? "\u23f8" : "\u25b6";
 }
-function startTimer(seconds, name) {
+function startTimer(seconds, label, next) {
   clearInterval(timer.id);
-  timer.total = seconds; timer.left = seconds; timer.running = true; timer.exName = name || "";
-  tInfo.innerHTML = "<b>Resting \u00b7 " + (name || "") + "</b>" + seconds + "s pulled from this exercise's prescription.";
+  timer.total = seconds; timer.left = seconds; timer.running = true;
+  tInfo.innerHTML = "<b>Rest after " + esc(label) + "</b>" + seconds + " seconds" + (next ? ", then " + esc(next) : "") + ".";
   timer.id = setInterval(tick, 1000);
   renderTimer();
 }
-function tick() {
-  if (timer.left > 0) { timer.left--; renderTimer(); if (timer.left === 0) alarm(); }
+function goNext(label, next) {
+  clearInterval(timer.id); timer.running = false; timer.total = 0; timer.left = 0;
+  tInfo.innerHTML = "<b>No rest yet</b>Go straight to " + esc(next) + ".";
+  renderTimer();
 }
+function tick() { if (timer.left > 0) { timer.left--; renderTimer(); if (timer.left === 0) alarm(); } }
+let audioCtx = null;
 function alarm() {
   timer.running = false; clearInterval(timer.id); renderTimer();
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 250]);
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; o.type = "sine";
-    g.gain.setValueAtTime(0.001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-    o.start(); o.stop(ctx.currentTime + 0.6);
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(function (t) {
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination); o.frequency.value = 880; o.type = "sine";
+      const s = audioCtx.currentTime + t;
+      g.gain.setValueAtTime(0.001, s); g.gain.exponentialRampToValueAtTime(0.3, s + 0.02); g.gain.exponentialRampToValueAtTime(0.001, s + 0.2);
+      o.start(s); o.stop(s + 0.22);
+    });
   } catch (e) {}
 }
+function unlockAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} }
 tToggle.onclick = function () {
+  unlockAudio();
   if (timer.total === 0) return;
   timer.running = !timer.running;
-  if (timer.running) { if (timer.left === 0) timer.left = timer.total; timer.id = setInterval(tick, 1000); }
-  else clearInterval(timer.id);
+  if (timer.running) { if (timer.left === 0) timer.left = timer.total; timer.id = setInterval(tick, 1000); } else clearInterval(timer.id);
   renderTimer();
 };
-document.getElementById("tReset").onclick = function () {
-  clearInterval(timer.id); timer.left = timer.total; timer.running = false; renderTimer();
-};
- 
-// ============ DURATION ============
-function strengthDuration(day, week) {
-  const meta = WEEK_META[week - 1];
-  let sec = day.wuMin * 60;
-  if (day.hang) sec += day.hang.sets * (10 + day.hang.rest);
-  day.ex.forEach(function (e) {
-    sec += meta.sets * (35 + e.rest); // ~35s work per set
-  });
-  if (finisherActive(week, day.key)) sec += 420;
-  return Math.round(sec / 60);
-}
- 
-// ============ RENDER ============
-const main = document.getElementById("main");
- 
-function maxFootPain() {
-  let m = -1;
-  Object.keys(store.foot).forEach(function (k) { const v = store.foot[k]; if (v > m) m = v; });
-  return m;
-}
-function bestHang() {
+document.getElementById("tReset").onclick = function () { clearInterval(timer.id); timer.left = timer.total; timer.running = false; renderTimer(); };
+
+// ============ HELPERS FOR DATA ============
+function bestHangWeek(w) {
   let m = 0;
-  Object.keys(store.hang).forEach(function (k) { const v = store.hang[k]; if (v > m) m = v; });
+  (store.sets[k3(w, "mon", "hangT")] || []).forEach(function (r) { const v = num(r && r.r); if (v && v > m) m = v; });
   return m;
 }
- 
+function bestHangAll() { let m = 0; for (let w = 1; w <= WEEKS; w++) m = Math.max(m, bestHangWeek(w)); return m; }
+function lastLoggedWeight(e, w, d) {
+  for (let pw = w - 1; pw >= 1; pw--) {
+    const log = store.sets[k3(pw, d, e.code)] || [];
+    let top = null;
+    log.forEach(function (r) { const v = num(r && r.w); if (v != null && (top == null || v > top)) top = v; });
+    if (top != null) return { week: pw, w: top };
+  }
+  return null;
+}
+function e1rm(w, r) { if (!w || !r || r > 12) return null; return w * (1 + r / 30); }
+function bestE1rm(code, week) {
+  const dk = code === "gsq" || code === "dbb" || code === "sar" ? "mon" : code === "rdl" ? "wed" : "fri";
+  let best = null;
+  (store.sets[k3(week, dk, code)] || []).forEach(function (s) { const v = e1rm(num(s && s.w), num(s && s.r)); if (v && (best == null || v > best)) best = v; });
+  return best;
+}
+function maxOf(obj) { let m = -1; Object.keys(obj).forEach(function (k) { const v = obj[k]; if (typeof v === "number" && v > m) m = v; }); return m; }
+
+// ============ HEADER ============
 function renderStrip() {
-  const strip = document.getElementById("weekStrip");
-  strip.innerHTML = "";
+  const strip = document.getElementById("weekStrip"); strip.innerHTML = "";
+  const t = todayPos();
   ORDER.forEach(function (k) {
     const d = DAYS[k];
-    const chip = document.createElement("div");
-    chip.className = "daychip" + (k === curDay ? " sel" : "") + (k === DOW_TO_KEY[new Date().getDay()] ? " today" : "");
-    const focus = d.type === "rest" ? "Full rest" : d.focus;
-    chip.innerHTML = "<div class='dc-day'>" + DAY_ABBR[k] + "</div><div class='dc-focus'>" + focus + "</div><div class='dc-dot t-" + d.type + "'></div>";
-    chip.onclick = function () { curDay = k; renderAll(); };
+    const chip = el("div", "daychip t-day-" + d.type + (k === curDay && view === "day" ? " sel" : "") + (t.inBlock && t.week === curWeek && t.day === k ? " today" : ""));
+    let focus = d.type === "strength" ? d.label.replace("Strength ", "Strength ") : d.label;
+    if (k === "sat" && INTERVAL_ROUNDS[curWeek - 1] === 0) focus = "20-min test";
+    chip.innerHTML = "<div class='dc-day'>" + DAY_ABBR[k] + "</div><div class='dc-date'>" + fmtDate(dateFor(curWeek, k)) + "</div><div class='dc-focus'>" + esc(focus) + "</div><div class='dc-dot t-" + d.type + "'></div>";
+    chip.onclick = function () { curDay = k; view = "day"; renderAll(); window.scrollTo(0, 0); };
     strip.appendChild(chip);
   });
 }
- 
 function renderWeekNav() {
-  const nav = document.getElementById("weekNav");
-  nav.innerHTML = "";
-  for (let w = 1; w <= 4; w++) {
-    const el = document.createElement("div");
-    el.className = "wk" + (w === curWeek ? " sel" : "");
-    el.innerHTML = "W" + w + (WEEK_META[w - 1].deload ? "<span class='badge'>DELOAD</span>" : "");
-    el.onclick = function () { curWeek = w; store.curWeek = w; save(); renderAll(); };
-    nav.appendChild(el);
+  const nav = document.getElementById("weekNav"); nav.innerHTML = "";
+  for (let w = 1; w <= WEEKS; w++) {
+    const x = el("div", "wk" + (w === curWeek ? " sel" : ""), "W" + w + (WEEK_META[w - 1].deload ? "<span class='badge'>DELOAD</span>" : ""));
+    x.onclick = function () { curWeek = w; renderAll(); };
+    nav.appendChild(x);
   }
   const meta = WEEK_META[curWeek - 1];
-  document.getElementById("weekLabel").innerHTML = "Week " + curWeek + " of 4 \u00b7 " +
-    (meta.deload ? "<span class='deload'>Deload \u00b7 RPE " + meta.rpe + "</span>" : "RPE " + meta.rpe + " \u00b7 " + meta.reps + " reps");
+  document.getElementById("weekLabel").innerHTML = "Week " + curWeek + " of " + WEEKS + " · " + fmtDate(dateFor(curWeek, "mon")) + " to " + fmtDate(dateFor(curWeek, "sun")) + " · " +
+    (meta.deload ? "<span class='deload'>Deload</span>" : "RPE " + meta.rpe);
+  document.getElementById("progBtn").className = "csv-btn" + (view === "progress" ? " on" : "");
 }
- 
+
+// ============ DAY VIEWS ============
+const main = document.getElementById("main");
 function renderDay() {
-  const d = DAYS[curDay];
   main.innerHTML = "";
-  if (d.type === "rest") { renderRest(); return; }
-  if (d.type !== "strength") { renderCardio(d); return; }
-  renderStrength(d);
+  const t = todayPos();
+  if (t.before) main.appendChild(el("div", "banner info", "This block starts Monday, Dec 21. You are previewing week 1."));
+  const d = DAYS[curDay];
+  if (d.type === "strength") renderStrength(d);
+  else if (curDay === "thu") renderSprint();
+  else if (curDay === "sat") renderIntervals();
+  else if (curDay === "sun") renderRecovery();
+  else renderRest();
 }
- 
+function dayHead(title, sub, mins) {
+  main.appendChild(el("div", "day-head", "<div><div class='day-title'>" + esc(title) + "</div><div class='day-sub'>" + esc(sub) + "</div></div>" + (mins ? "<div class='duration'>About " + mins + " min</div>" : "")));
+}
+function warmupBlock(list, label) {
+  main.appendChild(el("div", "section-label", label || "Warm-up · 6 min, 1 minute each"));
+  const wl = el("div", "warmup");
+  list.forEach(function (row) { wl.appendChild(el("div", "wu", "<span>" + esc(row[0]) + (row[1] ? "<span class='how'>" + esc(row[1]) + "</span>" : "") + "</span><span class='t'>" + (row[2] || "1 min") + "</span>")); });
+  main.appendChild(wl);
+}
+
 function renderRest() {
-  const box = document.createElement("div");
-  box.className = "rest-note";
-  box.innerHTML = "<h2>Sunday \u00b7 Rest</h2>" +
-    "<p>Full rest. Optional easy walk if you want to move. This is where the training actually gets absorbed.</p>" +
-    "<p style='color:var(--teal);margin-top:10px;'>Levers today: hit 100g protein and protect sleep. Both matter more than any session.</p>";
-  main.appendChild(box);
+  dayHead(DAY_FULL[curDay] + " · Rest", fmtDate(dateFor(curWeek, curDay)), null);
+  main.appendChild(el("div", "rest-note", "<h2>Rest day</h2><p>Your required rest day. No training today.</p><p style='color:var(--teal);margin-top:10px;'>Aim for about 95 g of protein and protect your sleep.</p>"));
+  movingNote();
 }
- 
-function renderCardio(d) {
-  const head = document.createElement("div");
-  head.className = "day-head";
-  head.innerHTML = "<div><div class='day-title'>" + DAY_ABBR[curDay] + " \u00b7 " + d.label + "</div>" +
-    "<div class='day-sub'>" + d.focus + "</div></div>" +
-    "<div class='duration'>~" + d.durationMin + " min</div>";
-  main.appendChild(head);
- 
-  if (d.key === "sat") {
-    const mp = maxFootPain();
-    const b = document.createElement("div");
-    if (mp > 2) { b.className = "banner lock"; b.textContent = "Foot pain has hit " + mp + " this block. Impact work stays locked. Keep conditioning non-impact."; }
-    else { b.className = "banner info"; b.textContent = "Impact locked for Block 1 (non-impact circuit below). Foot pain max so far: " + (mp < 0 ? "none logged" : mp) + "."; }
-    main.appendChild(b);
-  }
- 
-  const wu = document.createElement("div");
-  wu.innerHTML = "<div class='section-label'>Warm-up</div>";
-  const wl = document.createElement("div"); wl.className = "warmup";
-  d.warmup.forEach(function (row) {
-    const r = document.createElement("div"); r.className = "wu";
-    r.innerHTML = "<span>" + row[0] + "</span><span class='t'>" + row[1] + "</span>";
-    wl.appendChild(r);
-  });
-  wu.appendChild(wl); main.appendChild(wu);
- 
-  const sec = document.createElement("div");
-  sec.innerHTML = "<div class='section-label'>Session</div>";
-  const body = document.createElement("div"); body.className = "ex";
-  body.innerHTML = d.body.map(function (t) { return "<div class='ex-cue' style='font-style:normal;color:var(--text);margin:6px 0;'>" + t + "</div>"; }).join("");
-  sec.appendChild(body); main.appendChild(sec);
- 
-  if (d.note) { const n = document.createElement("div"); n.className = "wk-note"; n.textContent = d.note; main.appendChild(n); }
+function movingNote() {
+  main.appendChild(el("div", "wk-note", "If the week moves: lose a Friday, do Strength C Saturday morning and intervals at least 6 hours later. Rough week: drop Sunday recovery first, then cut sprints to 6 rounds."));
 }
- 
+
 function renderStrength(d) {
   const meta = WEEK_META[curWeek - 1];
-  const dur = strengthDuration(d, curWeek);
-  const head = document.createElement("div");
-  head.className = "day-head";
-  head.innerHTML = "<div><div class='day-title'>" + DAY_ABBR[curDay] + " \u00b7 " + d.label + "</div>" +
-    "<div class='day-sub'>" + d.focus + "</div></div>" +
-    "<div class='duration'>~" + dur + " min</div>";
-  main.appendChild(head);
- 
-  const note = document.createElement("div");
-  note.className = "wk-note" + (meta.deload ? " deload" : "");
-  note.textContent = meta.note;
-  main.appendChild(note);
- 
-  // warm-up
-  const wuLabel = document.createElement("div");
-  wuLabel.className = "section-label";
-  wuLabel.textContent = "Warm-up \u00b7 " + d.wuMin + " min";
-  main.appendChild(wuLabel);
-  const wl = document.createElement("div"); wl.className = "warmup";
-  d.warmup.forEach(function (row) {
-    const r = document.createElement("div"); r.className = "wu";
-    r.innerHTML = "<span>" + row[0] + "</span><span class='t'>" + row[1] + "</span>";
-    wl.appendChild(r);
+  dayHead(DAY_FULL[curDay] + " · " + d.label, d.focus + " · " + fmtDate(dateFor(curWeek, curDay)), d.minutes);
+  main.appendChild(el("div", "wk-note" + (meta.deload ? " deload" : ""), esc(meta.note)));
+  warmupBlock(d.warmup);
+  main.appendChild(el("div", "section-label", "Main work"));
+  d.groups.forEach(function (g) {
+    const box = el("div", g.mode === "single" ? "" : "group");
+    if (g.mode === "pair") box.appendChild(el("div", "group-head", "Pair: alternate one set of each, resting " + g.rest + " seconds after every set."));
+    if (g.mode === "round") box.appendChild(el("div", "group-head", "Round: one set of each back to back, then rest " + g.rest + " seconds. Repeat."));
+    g.ex.forEach(function (e, i) {
+      let rest = g.rest, next = null;
+      if (g.mode === "round" && i < g.ex.length - 1) { rest = 0; next = g.ex[i + 1].name; }
+      if (g.mode === "pair") next = g.ex[(i + 1) % g.ex.length].name;
+      box.appendChild(renderEx(e, rest, next, meta));
+    });
+    main.appendChild(box);
   });
-  main.appendChild(wl);
- 
-  // dead hang
-  if (d.hang) renderHang(d);
- 
-  // main work
-  const ml = document.createElement("div");
-  ml.className = "section-label"; ml.textContent = "Main work";
-  main.appendChild(ml);
-  d.ex.forEach(function (e) { main.appendChild(renderEx(e, meta)); });
- 
-  // finisher
-  if (finisherActive(curWeek, d.key)) {
-    const f = document.createElement("div"); f.className = "finisher";
-    f.innerHTML = "<div class='ex-top'><span class='ex-name'>Finisher</span></div><div class='ex-cue' style='color:var(--text);font-style:normal;margin-top:6px;'>" + d.finisher + "</div>";
-    main.appendChild(f);
-  } else {
-    const skip = document.createElement("div"); skip.className = "wk-note";
-    skip.textContent = curWeek === 4 ? "No finisher on deload week." : "No finisher this session. Finishers run every other strength day in Weeks 1-2, then all three in Week 3.";
-    main.appendChild(skip);
+  if (curDay === "wed" || curDay === "fri") renderScale("back", "Back check", curDay === "wed" ? "Back pain after today's session (hinge day). 0 is none, 5 is sharp." : "Back pain after today's session (shoulder press day). 0 is none, 5 is sharp.");
+  renderScale("foot", "Foot check", (curDay === "wed" ? "Foot pain after the session." : "Foot pain after the calf holds.") + " 0 is none, 5 is sharp. Impact work only comes back if every rating stays 0 to 2 for the whole block.");
+  movingNote();
+}
+
+function renderEx(e, rest, next, meta) {
+  const sets = setsFor(e, curWeek);
+  const box = el("div", "ex");
+  let reps = e.reps;
+  if (e.code === "hangP") {
+    const best = bestHangWeek(curWeek) || bestHangAll();
+    reps = best ? Math.round(best / 2) : "half";
   }
- 
-  // foot pain (strength days only)
-  renderFoot(d);
-}
- 
-function renderHang(d) {
-  const best = bestHang();
-  const target = 120;
-  const pct = Math.min(100, Math.round(best / target * 100));
-  const box = document.createElement("div"); box.className = "hang-box";
-  box.innerHTML =
-    "<div class='ex-top'><span class='hang-title'>" + d.hang.title + "</span><span class='ex-rx'>" + d.hang.scheme + " \u00b7 " + d.hang.rest + "s</span></div>" +
-    "<div class='bar-track'><div class='bar-fill' style='width:" + pct + "%'></div></div>" +
-    "<div class='hang-meta'><span>Best hold: <b style='color:var(--teal)'>" + best + "s</b></span><span>Target: 2:00</span></div>";
-  const row = document.createElement("div"); row.className = "hang-log-row";
-  const lab = document.createElement("div"); lab.className = "in-wrap";
-  const inp = document.createElement("input"); inp.type = "number"; inp.className = "hang-in"; inp.inputMode = "numeric";
-  inp.placeholder = "Best hold this session (s)";
-  const hk = logKey(curWeek, d.key, "hang");
-  if (store.hang[hk] != null) inp.value = store.hang[hk];
-  lab.appendChild(inp);
-  const chk = document.createElement("button"); chk.className = "chk" + (store.hang[hk] != null ? " done" : "");
-  chk.textContent = "\u2713";
-  chk.onclick = function () {
-    const v = parseInt(inp.value, 10);
-    if (!isNaN(v)) { store.hang[hk] = v; save(); renderDay(); startTimer(d.hang.rest, d.hang.title); }
-  };
-  row.appendChild(lab); row.appendChild(chk);
-  box.appendChild(row);
-  const hint = document.createElement("div"); hint.className = "foot-hint";
-  hint.textContent = "Band-assisted pull-ups begin only after a 2:00 hold. Log your best set here.";
-  box.appendChild(hint);
-  main.appendChild(box);
-}
- 
-function renderEx(e, meta) {
-  const box = document.createElement("div");
-  box.className = "ex" + (e.isNew ? " newtag" : "");
-  const reps = e.reps || meta.reps;
-  const repsTxt = e.perSide ? reps + "/side" : reps;
-  box.innerHTML =
-    "<div class='ex-top'><span class='ex-name'>" + e.name + (e.isNew ? "<span class='new'>NEW</span>" : "") + "</span>" +
-    "<span class='ex-rx'>" + meta.sets + " \u00d7 " + repsTxt + " \u00b7 RPE " + meta.rpe + " \u00b7 " + e.rest + "s</span></div>" +
-    "<div class='ex-start'>Start: " + e.start + "</div>" +
-    "<div class='ex-cue'>" + e.cue + "</div>" +
-    "<div class='ex-prog'>\u2197 " + e.prog + "</div>";
-  const sets = document.createElement("div"); sets.className = "sets";
-  for (let s = 0; s < meta.sets; s++) sets.appendChild(renderSet(e, s));
-  box.appendChild(sets);
+  const unitTxt = e.unit === "sec" ? (reps === "max" ? "max hold" : reps + (typeof reps === "number" ? " sec" : "")) : reps + (e.perSide ? " per side" : " reps");
+  const rpe = e.fixedRpe || (meta.deload ? "easy" : meta.rpe);
+  const restTxt = rest ? "rest " + rest + "s" : "no rest, go to next";
+  box.innerHTML = "<div class='ex-top'><span class='ex-name'>" + esc(e.name) + "</span></div>" +
+    "<div class='ex-rx' style='white-space:normal;margin-top:3px;'>" + sets + " sets × " + esc(unitTxt) + (e.noWeight ? "" : " · RPE " + rpe) + " · " + restTxt + "</div>" +
+    "<div class='ex-start'>" + (curWeek === 1 ? "Start: " : "Week 1 start: ") + esc(e.load) + (meta.deload && !e.noWeight ? " · deload: 15% under your week 5 weight" : "") + "</div>" +
+    "<div class='ex-how'>" + esc(e.how) + "</div>";
+  if (e.code === "hangP") box.appendChild(el("div", "ex-last", bestHangWeek(curWeek) ? "This Monday's best: " + bestHangWeek(curWeek) + " s, so hold about " + reps + " s." : (bestHangAll() ? "No Monday hang logged this week. Using your best so far, " + bestHangAll() + " s." : "Log Monday's max hang test and the target appears here.")));
+  if (!e.noWeight) {
+    const last = lastLoggedWeight(e, curWeek, curDay);
+    if (last) {
+      let txt = "Week " + last.week + " top weight: " + last.w + " lb.";
+      if (meta.deload) txt += " Deload weight: about " + Math.round(last.w * 0.85 / 2.5) * 2.5 + " lb.";
+      box.appendChild(el("div", "ex-last", txt));
+    }
+  }
+  const wrap = el("div", "sets");
+  for (let s = 0; s < sets; s++) wrap.appendChild(renderSet(e, s, rest, next, typeof reps === "number" ? reps : ""));
+  box.appendChild(wrap);
   return box;
 }
- 
-function renderSet(e, idx) {
-  const row = document.createElement("div"); row.className = "set-row";
-  const key = logKey(curWeek, curDay, e.code);
-  store.logs[key] = store.logs[key] || [];
-  const rec = store.logs[key][idx] || { w: "", r: "", rpe: "", done: false };
-  const sn = document.createElement("div"); sn.className = "set-n"; sn.textContent = (idx + 1);
-  row.appendChild(sn);
- 
-  function field(lab, val, prop) {
-    const wrap = document.createElement("div"); wrap.className = "in-wrap";
-    const l = document.createElement("span"); l.className = "lab"; l.textContent = lab;
-    const inp = document.createElement("input"); inp.type = "number"; inp.inputMode = "decimal"; inp.value = val;
-    inp.onchange = function () {
-      store.logs[key][idx] = store.logs[key][idx] || { w: "", r: "", rpe: "", done: false };
-      store.logs[key][idx][prop] = inp.value; save();
-    };
-    wrap.appendChild(l); wrap.appendChild(inp); return wrap;
+
+function renderSet(e, idx, rest, next, repHint) {
+  const row = el("div", "set-row");
+  const key = k3(curWeek, curDay, e.code);
+  store.sets[key] = store.sets[key] || [];
+  const rec = store.sets[key][idx] || {};
+  row.appendChild(el("div", "set-n", String(idx + 1)));
+  function ensure() { store.sets[key][idx] = store.sets[key][idx] || { w: "", r: "", rpe: "", done: false }; return store.sets[key][idx]; }
+  function field(lab, prop, ph) {
+    const wrap = el("div", "in-wrap");
+    wrap.appendChild(el("span", "lab", lab));
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.inputMode = prop === "w" ? "decimal" : "numeric"; inp.value = rec[prop] || ""; if (ph) inp.placeholder = ph;
+    inp.onchange = function () { ensure()[prop] = inp.value; save(); };
+    wrap.appendChild(inp); return wrap;
   }
-  row.appendChild(field("lb", rec.w, "w"));
-  row.appendChild(field("reps", rec.r, "r"));
-  row.appendChild(field("rpe", rec.rpe, "rpe"));
- 
-  const chk = document.createElement("button");
-  chk.className = "chk" + (rec.done ? " done" : "");
-  chk.textContent = "\u2713";
+  if (!e.noWeight) {
+    const last = lastLoggedWeight(e, curWeek, curDay);
+    row.appendChild(field("lb", "w", curWeek === 1 && e.startLb ? String(e.startLb) : (last ? String(last.w) : "")));
+  }
+  row.appendChild(field(e.unit === "sec" ? "sec" : "reps", "r", repHint ? String(repHint) : ""));
+  row.appendChild(field("rpe", "rpe", ""));
+  const chk = el("button", "chk" + (rec.done ? " done" : ""), "\u2713");
+  chk.setAttribute("aria-label", "Set " + (idx + 1) + " done");
   chk.onclick = function () {
-    store.logs[key][idx] = store.logs[key][idx] || { w: "", r: "", rpe: "", done: false };
-    const now = !store.logs[key][idx].done;
-    store.logs[key][idx].done = now; save();
-    chk.className = "chk" + (now ? " done" : "");
-    if (now) startTimer(e.rest, e.name);
+    unlockAudio();
+    const r = ensure(); r.done = !r.done; save();
+    chk.className = "chk" + (r.done ? " done" : "");
+    if (r.done) { if (rest) startTimer(rest, e.name, next); else goNext(e.name, next); }
   };
   row.appendChild(chk);
   return row;
 }
- 
-function renderFoot(d) {
-  const box = document.createElement("div"); box.className = "foot";
-  box.innerHTML = "<div class='foot-title'>Foot check \u00b7 log after the session</div>";
-  const scale = document.createElement("div"); scale.className = "foot-scale";
-  const fk = logKey(curWeek, d.key, "foot");
-  const cur = store.foot[fk];
+
+function renderScale(kind, title, hint) {
+  const store2 = store[kind];
+  const box = el("div", "foot");
+  box.appendChild(el("div", "foot-title", title));
+  const scale = el("div", "foot-scale");
+  const fk = k2(curWeek, curDay);
+  const cur = store2[fk];
   for (let i = 0; i <= 5; i++) {
-    const b = document.createElement("div");
-    b.className = "fp" + (cur === i ? " sel" + (i > 2 ? " hi" : "") : "");
-    b.textContent = i;
-    b.onclick = function () { store.foot[fk] = i; save(); renderDay(); };
+    const b = el("div", "fp" + (cur === i ? " sel" + (i > 2 ? " hi" : "") : ""), String(i));
+    b.onclick = function () { store2[fk] = cur === i ? undefined : i; if (store2[fk] === undefined) delete store2[fk]; save(); renderDay(); };
     scale.appendChild(b);
   }
   box.appendChild(scale);
-  const hint = document.createElement("div"); hint.className = "foot-hint";
-  hint.textContent = "0 = nothing, 5 = sharp. Impact reintroduction in Block 2 needs every rating to stay 0-2 across this block.";
-  box.appendChild(hint);
+  box.appendChild(el("div", "foot-hint", esc(hint)));
   main.appendChild(box);
 }
- 
+
+// ---- Rounds (sprints and intervals) ----
+function roundsCard(key, n, labelFn, outLab, hrLab, rest, restLabel) {
+  store.rounds[key] = store.rounds[key] || [];
+  const box = el("div", "card");
+  for (let i = 0; i < n; i++) {
+    const rec = store.rounds[key][i] || {};
+    const row = el("div", "round-row");
+    row.appendChild(el("div", "set-n", "R" + (i + 1)));
+    [["out", outLab], ["hr", hrLab]].forEach(function (f) {
+      const wrap = el("div", "in-wrap"); wrap.appendChild(el("span", "lab", f[1]));
+      const inp = document.createElement("input"); inp.type = "number"; inp.inputMode = "numeric"; inp.value = rec[f[0]] || "";
+      inp.style.cssText = "width:100%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 6px;font-size:15px;text-align:center;min-width:0;";
+      inp.onchange = function () { store.rounds[key][i] = store.rounds[key][i] || {}; store.rounds[key][i][f[0]] = inp.value; save(); };
+      wrap.appendChild(inp); row.appendChild(wrap);
+    });
+    const chk = el("button", "chk" + (rec.done ? " done" : ""), "\u2713");
+    chk.onclick = function () {
+      unlockAudio();
+      store.rounds[key][i] = store.rounds[key][i] || {};
+      const r = store.rounds[key][i]; r.done = !r.done; save();
+      chk.className = "chk" + (r.done ? " done" : "");
+      if (r.done && i < n - 1) startTimer(rest, labelFn(i), restLabel);
+    };
+    row.appendChild(chk);
+    box.appendChild(row);
+  }
+  return box;
+}
+function bestRoundOut(w, d) { let m = 0; (store.rounds[k2(w, d)] || []).forEach(function (r) { const v = num(r && r.out); if (v && v > m) m = v; }); return m; }
+function avgRound(w, d, f) { const v = (store.rounds[k2(w, d)] || []).map(function (r) { return num(r && r[f]); }).filter(function (x) { return x; }); return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; }
+
+function renderSprint() {
+  const s = SPRINTS[curWeek - 1];
+  const mins = Math.round(10 + s[0] * (s[1] + 120) / 60);
+  dayHead("Thursday · Sprints", "Peloton, seated · " + fmtDate(dateFor(curWeek, "thu")), mins);
+  let note = s[0] + " sprints of " + s[1] + " seconds, seated, all-out effort (RPE 9 to 10). Ride easy for 2 minutes between sprints.";
+  if (curWeek === 4) note += " This week, try to beat your week 3 peak watts" + (bestRoundOut(3, "thu") ? " (" + bestRoundOut(3, "thu") + " W)." : ".");
+  if (curWeek === 6) note += " Deload week: fewer sprints.";
+  main.appendChild(el("div", "wk-note" + (curWeek === 6 ? " deload" : ""), esc(note)));
+  warmupBlock([["Easy spin, building cadence", "Stay seated the whole session to keep load off your feet.", "5 min"]], "Warm-up");
+  main.appendChild(el("div", "section-label", "Sprints · log peak watts and peak heart rate"));
+  main.appendChild(roundsCard(k2(curWeek, "thu"), s[0], function (i) { return "sprint " + (i + 1); }, "peak W", "peak hr", 120, "the next sprint"));
+  warmupBlock([["Easy spin", "", "5 min"]], "Cool-down");
+  movingNote();
+}
+
+function renderIntervals() {
+  const n = INTERVAL_ROUNDS[curWeek - 1];
+  const date = fmtDate(dateFor(curWeek, "sat"));
+  if (n === 0) {
+    dayHead("Saturday · 20-minute cardio test", "Peloton · " + date, 35);
+    main.appendChild(el("div", "wk-note", "A 20-minute max-effort ride. Use the same bike settings in week 1 and week 6. The goal is 5% more average watts by week 6 at the same or lower average heart rate."));
+    warmupBlock([["Easy ride, building gradually", "", "10 min"]], "Warm-up");
+    main.appendChild(el("div", "section-label", "Test results"));
+    const t = store.test[curWeek] = store.test[curWeek] || {};
+    const box = el("div", "card");
+    [["watts", "Average watts"], ["hr", "Average heart rate"], ["hr2", "Heart rate 2 min after"]].forEach(function (f) {
+      const row = el("div", "ci-row", "<span>" + f[1] + "</span>");
+      const inp = document.createElement("input"); inp.type = "number"; inp.inputMode = "numeric"; inp.value = t[f[0]] || "";
+      inp.onchange = function () { store.test[curWeek][f[0]] = inp.value; save(); };
+      row.appendChild(inp); box.appendChild(row);
+    });
+    main.appendChild(box);
+    if (curWeek === 6 && store.test[1] && num(store.test[1].watts)) {
+      main.appendChild(el("div", "wk-note", "Week 1: " + store.test[1].watts + " W at " + (store.test[1].hr || "?") + " bpm. Week 6 target: " + Math.round(num(store.test[1].watts) * 1.05) + " W or more."));
+    }
+    warmupBlock([["Easy ride", "Note your heart rate exactly 2 minutes after you stop.", "5 min"]], "Cool-down");
+  } else {
+    const mins = 10 + n * 7;
+    dayHead("Saturday · 4×4 intervals", "Peloton · " + date, mins);
+    let note = n + " rounds of 4 minutes hard at " + HR.hardLo + " to " + HR.hardHi + " bpm, with 3 minutes easy between.";
+    if (curWeek === 4) { const w3 = avgRound(3, "sat", "out"); note += " This week, aim for 10 more watts than week 3 at the same heart rate" + (w3 ? " (week 3 averaged " + w3 + " W, so aim for about " + (w3 + 10) + " W)." : "."); }
+    main.appendChild(el("div", "wk-note", esc(note)));
+    warmupBlock([["Easy ride, building gradually", "", "5 min"]], "Warm-up");
+    main.appendChild(el("div", "section-label", "Rounds · target " + HR.hardLo + " to " + HR.hardHi + " bpm · log average watts and heart rate"));
+    main.appendChild(roundsCard(k2(curWeek, "sat"), n, function (i) { return "round " + (i + 1); }, "avg W", "avg hr", 180, "the next 4-minute round"));
+    warmupBlock([["Easy ride", "", "5 min"]], "Cool-down");
+  }
+  movingNote();
+}
+
+function renderRecovery() {
+  dayHead("Sunday · Recovery", "Easy walk or ride · " + fmtDate(dateFor(curWeek, "sun")), "30 to 45");
+  main.appendChild(el("div", "wk-note", "30 to 45 minutes easy, heart rate " + HR.recLo + " to " + HR.recHi + " bpm. You can talk in full sentences. This is the first thing to drop in a rough week."));
+  const box = el("div", "card");
+  const row = el("div", "ci-row", "<span>Recovery minutes today</span>");
+  const inp = document.createElement("input"); inp.type = "number"; inp.inputMode = "numeric"; inp.value = store.recovery[curWeek] || "";
+  inp.onchange = function () { store.recovery[curWeek] = inp.value; save(); };
+  row.appendChild(inp); box.appendChild(row); main.appendChild(box);
+  renderCheckin();
+}
+
+function renderCheckin() {
+  main.appendChild(el("div", "section-label", "Weekly check-in · week " + curWeek));
+  const c = store.checkin[curWeek] = store.checkin[curWeek] || {};
+  const box = el("div", "card");
+  const fields = [
+    ["backAm", "Back pain the morning after Strength B (0 to 5)"],
+    ["creatine", "Days you took creatine (of 7)"],
+    ["protein", "Days you hit protein (of 7)"],
+    ["sleep", "Average sleep (hours)"],
+    ["rhr", "Morning resting heart rate"]
+  ];
+  if (curWeek === 1 || curWeek === 6) fields.push(["bw", "Bodyweight (lb)"]);
+  fields.forEach(function (f) {
+    const row = el("div", "ci-row", "<span>" + f[1] + "</span>");
+    const inp = document.createElement("input"); inp.type = "number"; inp.inputMode = "decimal"; inp.value = c[f[0]] || "";
+    inp.onchange = function () { store.checkin[curWeek][f[0]] = inp.value; save(); };
+    row.appendChild(inp); box.appendChild(row);
+  });
+  main.appendChild(box);
+}
+
+// ============ PROGRESS VIEW ============
+function renderProgress() {
+  main.innerHTML = "";
+  dayHead("Progress", "Dec 21 to Jan 31 block", null);
+
+  // Dead hang
+  const w1 = bestHangWeek(1), best = bestHangAll();
+  const hang = el("div", "hang-box");
+  const pct = Math.min(100, Math.round(best / 120 * 100));
+  hang.innerHTML = "<div class='ex-top'><span class='hang-title'>Dead hang</span><span class='ex-rx'>Goal 2:00</span></div>" +
+    "<div class='bar-track'><div class='bar-fill' style='width:" + pct + "%'></div></div>" +
+    "<div class='hang-meta'><span>Best: <b style='color:var(--teal)'>" + best + " s</b></span><span>" + (w1 ? "Block target: " + (w1 + 15) + " s (week 1 plus 15)" : "Log week 1's max test to set the block target") + "</span></div>" +
+    "<div class='foot-hint'>Band-assisted pull-ups wait until you can hang for 2:00.</div>";
+  main.appendChild(hang);
+  const ht = el("div", "card");
+  let h = "<table class='prog'><tr><th>Week</th>";
+  for (let w = 1; w <= WEEKS; w++) h += "<th>W" + w + "</th>";
+  h += "</tr><tr><td>Hang (s)</td>";
+  for (let w = 1; w <= WEEKS; w++) h += "<td>" + (bestHangWeek(w) || "·") + "</td>";
+  h += "</tr></table>";
+  ht.innerHTML = h; main.appendChild(ht);
+
+  // e1RM
+  main.appendChild(el("div", "section-label", "Estimated one-rep max (lb, best set each week)"));
+  const t = el("div", "card");
+  let s = "<table class='prog'><tr><th>Lift</th>";
+  for (let w = 1; w <= WEEKS; w++) s += "<th>W" + w + "</th>";
+  s += "</tr>";
+  MAIN_LIFTS.forEach(function (l) {
+    s += "<tr><td>" + l[1] + "</td>";
+    for (let w = 1; w <= WEEKS; w++) { const v = bestE1rm(l[0], w); s += "<td>" + (v ? Math.round(v) : "·") + "</td>"; }
+    s += "</tr>";
+  });
+  s += "</table><div class='foot-hint'>Estimated from your heaviest logged set (weight × (1 + reps ÷ 30)). Dumbbell lifts are per hand. Goal: add weight at least twice on each lift between weeks 2 and 5.</div>";
+  t.innerHTML = s; main.appendChild(t);
+
+  // Cardio
+  main.appendChild(el("div", "section-label", "Cardio"));
+  const c = el("div", "card");
+  const t1 = store.test[1] || {}, t6 = store.test[6] || {};
+  let cv = "<div class='kv'><span>Week 1 test</span><b>" + (t1.watts ? t1.watts + " W · " + (t1.hr || "?") + " bpm" : "not logged") + "</b></div>" +
+    "<div class='kv'><span>Week 6 test</span><b>" + (t6.watts ? t6.watts + " W · " + (t6.hr || "?") + " bpm" : "not logged") + "</b></div>";
+  if (num(t1.watts)) cv += "<div class='kv'><span>Week 6 target (+5%)</span><b>" + Math.round(num(t1.watts) * 1.05) + " W</b></div>";
+  if (num(t1.watts) && num(t6.watts)) cv += "<div class='kv'><span>Change</span><b>" + (Math.round((num(t6.watts) / num(t1.watts) - 1) * 1000) / 10) + "%</b></div>";
+  let sp = "<table class='prog' style='margin-top:8px'><tr><th>Week</th>";
+  for (let w = 1; w <= WEEKS; w++) sp += "<th>W" + w + "</th>";
+  sp += "</tr><tr><td>Sprint peak W</td>";
+  for (let w = 1; w <= WEEKS; w++) sp += "<td>" + (bestRoundOut(w, "thu") || "·") + "</td>";
+  sp += "</tr><tr><td>Interval avg W</td>";
+  for (let w = 1; w <= WEEKS; w++) sp += "<td>" + (avgRound(w, "sat", "out") || "·") + "</td>";
+  sp += "</tr><tr><td>Interval avg hr</td>";
+  for (let w = 1; w <= WEEKS; w++) sp += "<td>" + (avgRound(w, "sat", "hr") || "·") + "</td>";
+  sp += "</tr></table>";
+  c.innerHTML = cv + sp; main.appendChild(c);
+
+  // Foot and back
+  main.appendChild(el("div", "section-label", "Pain checks"));
+  const fm = maxOf(store.foot), bm = maxOf(store.back);
+  main.appendChild(el("div", "card",
+    "<div class='kv'><span>Highest foot pain this block</span><b>" + (fm < 0 ? "none logged" : fm) + "</b></div>" +
+    "<div class='kv'><span>Highest back pain this block</span><b>" + (bm < 0 ? "none logged" : bm) + "</b></div>" +
+    "<div class='foot-hint'>" + (fm > 2 ? "Foot pain went above 2, so impact work stays off next block." : "Impact work comes back next block only if foot pain stays 0 to 2 all block.") + "</div>"));
+}
+
 // ============ CSV ============
 function csvEscape(v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function exportCSV() {
-  const rows = [["week", "day", "session", "exercise", "set", "prescribed_reps", "prescribed_rpe", "rest_s", "actual_weight", "actual_reps", "actual_rpe", "completed"]];
-  [1, 2, 3, 4].forEach(function (w) {
+  const rows = [];
+  rows.push(["STRENGTH SETS"]);
+  rows.push(["week", "date", "day", "session", "exercise", "set", "prescribed_sets", "prescribed_reps_or_sec", "unit", "per_side", "prescribed_load", "prescribed_rpe", "rest_s", "actual_weight_lb", "actual_reps_or_sec", "actual_rpe", "completed"]);
+  for (let w = 1; w <= WEEKS; w++) {
     const meta = WEEK_META[w - 1];
-    ["mon", "wed", "fri"].forEach(function (dk) {
-      const d = DAYS[dk];
-      d.ex.forEach(function (e) {
-        const key = logKey(w, dk, e.code);
-        const log = store.logs[key] || [];
-        for (let s = 0; s < meta.sets; s++) {
-          const rec = log[s] || {};
-          rows.push([w, dk, d.label, e.name, s + 1, e.reps || meta.reps, meta.rpe, e.rest, rec.w || "", rec.r || "", rec.rpe || "", rec.done ? "yes" : ""]);
-        }
+    [DAY_A, DAY_B, DAY_C].forEach(function (d) {
+      d.groups.forEach(function (g) {
+        g.ex.forEach(function (e, i) {
+          const rest = g.mode === "round" && i < g.ex.length - 1 ? 0 : g.rest;
+          const n = setsFor(e, w);
+          const log = store.sets[k3(w, d.key, e.code)] || [];
+          let reps = e.reps;
+          if (e.code === "hangP") { const b = bestHangWeek(w); reps = b ? Math.round(b / 2) : "half of Monday best"; }
+          const load = meta.deload && !e.noWeight ? "15% under week 5" : e.load;
+          for (let s = 0; s < n; s++) {
+            const r = log[s] || {};
+            rows.push([w, isoDate(dateFor(w, d.key)), d.key, d.label, e.name, s + 1, n, reps, e.unit, e.perSide ? "yes" : "", load, e.noWeight ? "" : (e.fixedRpe || meta.rpe), rest, r.w || "", r.r || "", r.rpe || "", r.done ? "yes" : ""]);
+          }
+        });
       });
     });
-  });
-  // hang log
+  }
   rows.push([]);
-  rows.push(["dead_hang_log"]);
-  rows.push(["week", "day", "best_hold_s"]);
-  Object.keys(store.hang).forEach(function (k) {
-    const p = k.split(":"); rows.push([p[0], p[1], store.hang[k]]);
-  });
-  // foot log
+  rows.push(["CARDIO INTERVAL ROUNDS"]);
+  rows.push(["week", "date", "session", "round", "prescribed", "target_hr", "actual_output_w", "actual_hr", "completed"]);
+  for (let w = 1; w <= WEEKS; w++) {
+    const s = SPRINTS[w - 1];
+    const sl = store.rounds[k2(w, "thu")] || [];
+    for (let i = 0; i < s[0]; i++) { const r = sl[i] || {}; rows.push([w, isoDate(dateFor(w, "thu")), "Sprints (peak)", i + 1, s[1] + "s all-out seated, 2 min easy", "RPE 9-10", r.out || "", r.hr || "", r.done ? "yes" : ""]); }
+    const n = INTERVAL_ROUNDS[w - 1];
+    const il = store.rounds[k2(w, "sat")] || [];
+    for (let i = 0; i < n; i++) { const r = il[i] || {}; rows.push([w, isoDate(dateFor(w, "sat")), "4x4 intervals (avg)", i + 1, "4 min hard, 3 min easy" + (w === 4 ? ", +10 W vs week 3" : ""), HR.hardLo + "-" + HR.hardHi, r.out || "", r.hr || "", r.done ? "yes" : ""]); }
+  }
   rows.push([]);
-  rows.push(["foot_pain_log"]);
-  rows.push(["week", "day", "pain_0_5"]);
-  Object.keys(store.foot).forEach(function (k) {
-    const p = k.split(":"); rows.push([p[0], p[1], store.foot[k]]);
-  });
+  rows.push(["CARDIO TESTS"]);
+  rows.push(["week", "date", "avg_watts", "avg_hr", "hr_2min_after"]);
+  [1, 6].forEach(function (w) { const t = store.test[w] || {}; rows.push([w, isoDate(dateFor(w, "sat")), t.watts || "", t.hr || "", t.hr2 || ""]); });
+  rows.push([]);
+  rows.push(["PULL-UP PROGRESS"]);
+  rows.push(["week", "best_dead_hang_s", "eccentric_pullup_reps_logged"]);
+  for (let w = 1; w <= WEEKS; w++) {
+    const ecc = (store.sets[k3(w, "wed", "ecc")] || []).map(function (r) { return r && r.r; }).filter(Boolean).join(" / ");
+    rows.push([w, bestHangWeek(w) || "", ecc]);
+  }
+  rows.push([]);
+  rows.push(["FOOT PAIN (0-5)"]);
+  rows.push(["week", "date", "day", "pain"]);
+  Object.keys(store.foot).sort().forEach(function (k) { const p = k.split(":"); rows.push([p[0], isoDate(dateFor(+p[0], p[1])), p[1], store.foot[k]]); });
+  rows.push([]);
+  rows.push(["BACK PAIN (0-5)"]);
+  rows.push(["week", "date", "when", "pain"]);
+  Object.keys(store.back).sort().forEach(function (k) { const p = k.split(":"); rows.push([p[0], isoDate(dateFor(+p[0], p[1])), p[1] === "wed" ? "after Strength B" : "after Strength C", store.back[k]]); });
+  for (let w = 1; w <= WEEKS; w++) { const c = store.checkin[w]; if (c && c.backAm) rows.push([w, isoDate(dateFor(w, "thu")), "morning after Strength B", c.backAm]); }
+  rows.push([]);
+  rows.push(["WEEKLY CHECK-IN"]);
+  rows.push(["week", "creatine_days", "protein_days", "sleep_avg_h", "resting_hr", "sunday_recovery_min", "bodyweight_lb"]);
+  for (let w = 1; w <= WEEKS; w++) { const c = store.checkin[w] || {}; rows.push([w, c.creatine || "", c.protein || "", c.sleep || "", c.rhr || "", store.recovery[w] || "", c.bw || ""]); }
+
   const csv = rows.map(function (r) { return r.map(csvEscape).join(","); }).join("\n");
-  const d = new Date();
-  const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const blob = new Blob([csv], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "danielle_block1_" + stamp + ".csv";
-  a.click();
+  a.download = "danielle_block_dec21_" + isoDate(new Date()) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
 }
 document.getElementById("csvBtn").onclick = exportCSV;
- 
+document.getElementById("progBtn").onclick = function () { view = view === "progress" ? "day" : "progress"; renderAll(); window.scrollTo(0, 0); };
+document.getElementById("todayBtn").onclick = function () { const t = todayPos(); curWeek = t.week; curDay = t.day; view = "day"; renderAll(); window.scrollTo(0, 0); };
+
 // ============ INIT ============
-function renderAll() { renderStrip(); renderWeekNav(); renderDay(); }
+function renderAll() { renderStrip(); renderWeekNav(); if (view === "progress") renderProgress(); else renderDay(); }
 renderTimer();
 renderAll();
 </script>
