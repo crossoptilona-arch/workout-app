@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f1419">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Strength and Cardio · Dec 21 to Jan 31</title>
+<title>Strength and Cardio · Jan 4 to Feb 14</title>
 <style>
   :root {
     --bg: #0f1419;
@@ -211,7 +211,7 @@
 <div class="wrap">
   <header>
     <div class="head-row">
-      <span class="block-label">Strength and Cardio · Dec 21 to Jan 31</span>
+      <span class="block-label">Strength and Cardio · Jan 4 to Feb 14</span>
       <div class="head-btns">
         <button class="csv-btn" id="progBtn">Progress</button>
         <button class="csv-btn" id="csvBtn">Export CSV</button>
@@ -242,7 +242,7 @@
 "use strict";
 
 // ============ CONFIG ============
-const BLOCK_START = new Date(2026, 11, 21); // Mon Dec 21 2026
+const BLOCK_START = new Date(2027, 0, 4); // Mon Jan 4 2027
 const WEEKS = 6;
 const ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_ABBR = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
@@ -373,7 +373,7 @@ const DAYS = {
 const MAIN_LIFTS = [["gsq", "Goblet squat"], ["dbb", "DB bench"], ["rdl", "DB RDL"], ["bss", "Split squat"], ["sar", "1-arm row"]];
 
 // ============ STATE ============
-const LS_KEY = "danielle_block2_dec21_v1";
+const LS_KEY = "danielle_block2_jan4_v1";
 let store = load();
 function load() {
   let s = null;
@@ -510,7 +510,7 @@ const main = document.getElementById("main");
 function renderDay() {
   main.innerHTML = "";
   const t = todayPos();
-  if (t.before) main.appendChild(el("div", "banner info", "This block starts Monday, Dec 21. You are previewing week 1."));
+  if (t.before) main.appendChild(el("div", "banner info", "This block starts Monday, Jan 4. You are previewing week 1."));
   const d = DAYS[curDay];
   if (d.type === "strength") renderStrength(d);
   else if (curDay === "thu") renderSprint();
@@ -756,7 +756,7 @@ function renderCheckin() {
 // ============ PROGRESS VIEW ============
 function renderProgress() {
   main.innerHTML = "";
-  dayHead("Progress", "Dec 21 to Jan 31 block", null);
+  dayHead("Progress", "Jan 4 to Feb 14 block", null);
 
   // Dead hang
   const w1 = bestHangWeek(1), best = bestHangAll();
@@ -882,7 +882,7 @@ function exportCSV() {
   const blob = new Blob([csv], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "danielle_block_dec21_" + isoDate(new Date()) + ".csv";
+  a.download = "danielle_block_jan4_" + isoDate(new Date()) + ".csv";
   document.body.appendChild(a); a.click(); a.remove();
 }
 document.getElementById("csvBtn").onclick = exportCSV;
